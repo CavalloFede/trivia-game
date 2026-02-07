@@ -17,8 +17,9 @@ export interface Question {
   points: number;
   isRed: boolean; // Double points - hidden from players
   type: QuestionType;
-  imageUrl?: string;
+  imageUrls?: string[]; // Max 4 images
   youtubeUrl?: string;
+  audioDuration?: 15 | 30 | 45; // Duration in seconds for audio questions
   isUsed: boolean;
 }
 
@@ -47,6 +48,7 @@ export interface GameState {
   currentQuestion: Question | null;
   isQuestionRevealed: boolean;
   isAnswerRevealed: boolean;
+  isAudioPlaying: boolean;
 }
 
 // Store Types
@@ -85,6 +87,9 @@ export interface GameStore extends GameState {
   revealAnswer: () => void;
   closeQuestion: () => void;
   resetGame: () => void;
+  playAudio: () => void;
+  pauseAudio: () => void;
+  toggleAudio: () => void;
 }
 
 // Component Props

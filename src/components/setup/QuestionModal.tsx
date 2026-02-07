@@ -26,8 +26,9 @@ function QuestionForm({
   const [points, setPoints] = useState(editQuestion?.points ?? 100);
   const [isRed, setIsRed] = useState(editQuestion?.isRed ?? false);
   const [type, setType] = useState<QuestionType>(editQuestion?.type ?? 'text');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(editQuestion?.imageUrl);
+  const [imageUrls, setImageUrls] = useState<string[] | undefined>(editQuestion?.imageUrls);
   const [youtubeUrl, setYoutubeUrl] = useState(editQuestion?.youtubeUrl ?? '');
+  const [audioDuration, setAudioDuration] = useState<15 | 30 | 45>(editQuestion?.audioDuration ?? 30);
   const [youtubeError, setYoutubeError] = useState<string | null>(null);
 
   const validateYouTubeUrl = (url: string) => {
@@ -52,15 +53,16 @@ function QuestionForm({
       points,
       isRed,
       type,
-      imageUrl: type === 'image' ? imageUrl : undefined,
+      imageUrls: type === 'image' ? imageUrls : undefined,
       youtubeUrl: type === 'audio' ? youtubeUrl : undefined,
+      audioDuration: type === 'audio' ? audioDuration : undefined,
     });
 
     onClose();
   };
 
   const isValid = text.trim() && answer.trim() &&
-    (type !== 'image' || imageUrl) &&
+    (type !== 'image' || (imageUrls && imageUrls.length > 0)) &&
     (type !== 'audio' || (youtubeUrl && !youtubeError));
 
   return (
@@ -136,11 +138,11 @@ function QuestionForm({
 
       {/* Conditional content based on type */}
       {type === 'image' && (
-        <ImageUploader value={imageUrl} onChange={setImageUrl} />
+        <ImageUploader value={imageUrls} onChange={setImageUrls} maxImages={4} />
       )}
 
       {type === 'audio' && (
-        <div className="space-y-2">
+        <div className="space-y-4">
           <Input
             label="URL de YouTube"
             value={youtubeUrl}
@@ -151,9 +153,33 @@ function QuestionForm({
             placeholder="https://www.youtube.com/watch?v=..."
             error={youtubeError || undefined}
           />
+
+          {/* Audio Duration Selector */}
+          <div>
+            <label className="text-sm font-medium text-text-secondary mb-2 block">
+              Duracion del audio
+            </label>
+            <div className="flex gap-2">
+              {[15, 30, 45].map((duration) => (
+                <button
+                  key={duration}
+                  type="button"
+                  onClick={() => setAudioDuration(duration as 15 | 30 | 45)}
+                  className={`flex-1 py-2 px-3 rounded-lg border-2 transition-all text-sm font-medium ${
+                    audioDuration === duration
+                      ? 'border-secondary bg-secondary/10 text-secondary'
+                      : 'border-surface text-text-secondary hover:border-primary-light'
+                  }`}
+                >
+                  {duration} seg
+                </button>
+              ))}
+            </div>
+          </div>
+
           {youtubeUrl && !youtubeError && (
             <p className="text-xs text-text-secondary">
-              Solo se reproducira el audio durante el juego
+              El GM controla play/pause durante el juego
             </p>
           )}
         </div>

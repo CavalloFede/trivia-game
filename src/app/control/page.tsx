@@ -15,12 +15,15 @@ export default function ControlPage() {
     currentQuestion,
     isQuestionRevealed,
     isAnswerRevealed,
+    isAudioPlaying,
     selectQuestion,
     revealQuestion,
     revealAnswer,
     closeQuestion,
     startGame,
     gameStarted,
+    playAudio,
+    pauseAudio,
   } = useGameStore();
   const { teams, addTeam, updateTeam, deleteTeam, addScore } = useTeamStore();
 
@@ -135,10 +138,13 @@ export default function ControlPage() {
             currentCategory={currentCategory}
             isQuestionRevealed={isQuestionRevealed}
             isAnswerRevealed={isAnswerRevealed}
+            isAudioPlaying={isAudioPlaying}
             onRevealQuestion={revealQuestion}
             onRevealAnswer={revealAnswer}
             onCloseQuestion={closeQuestion}
             onMarkAsUsed={handleMarkAsUsed}
+            onPlayAudio={playAudio}
+            onPauseAudio={pauseAudio}
           />
         </div>
       </main>

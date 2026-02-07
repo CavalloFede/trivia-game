@@ -62,14 +62,23 @@ export function QuestionReveal({
 
         {/* Question Content */}
         <div className="bg-bg-card rounded-2xl p-8 border border-surface shadow-2xl">
-          {/* Image */}
-          {question.type === 'image' && question.imageUrl && (
-            <div className="mb-6">
-              <img
-                src={question.imageUrl}
-                alt="Pregunta"
-                className="max-h-80 mx-auto rounded-lg shadow-lg"
-              />
+          {/* Images */}
+          {question.type === 'image' && question.imageUrls && question.imageUrls.length > 0 && (
+            <div className={cn(
+              'mb-6 gap-4 justify-center',
+              question.imageUrls.length === 1 ? 'flex' : 'grid grid-cols-2'
+            )}>
+              {question.imageUrls.map((url, index) => (
+                <img
+                  key={index}
+                  src={url}
+                  alt={`Imagen ${index + 1}`}
+                  className={cn(
+                    'rounded-lg shadow-lg object-contain',
+                    question.imageUrls!.length === 1 ? 'max-h-80' : 'max-h-48'
+                  )}
+                />
+              ))}
             </div>
           )}
 

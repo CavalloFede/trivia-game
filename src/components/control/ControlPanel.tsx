@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import { Question, Category } from '@/types';
 import { Button } from '@/components/ui';
 
@@ -8,10 +9,13 @@ interface ControlPanelProps {
   currentCategory: Category | null;
   isQuestionRevealed: boolean;
   isAnswerRevealed: boolean;
+  isAudioPlaying: boolean;
   onRevealQuestion: () => void;
   onRevealAnswer: () => void;
   onCloseQuestion: () => void;
   onMarkAsUsed: () => void;
+  onPlayAudio: () => void;
+  onPauseAudio: () => void;
 }
 
 export function ControlPanel({
@@ -19,11 +23,54 @@ export function ControlPanel({
   currentCategory,
   isQuestionRevealed,
   isAnswerRevealed,
+  isAudioPlaying,
   onRevealQuestion,
   onRevealAnswer,
   onCloseQuestion,
   onMarkAsUsed,
+  onPlayAudio,
+  onPauseAudio,
 }: ControlPanelProps) {
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Handle audio timer
+  useEffect(() => {
+    if (isAudioPlaying && currentQuestion?.type === 'audio' && currentQuestion.audioDuration) {
+      // Start timer if not already running
+      if (timeRemaining === null) {
+        setTimeRemaining(currentQuestion.audioDuration);
+      }
+
+      timerRef.current = setInterval(() => {
+        setTimeRemaining((prev) => {
+          if (prev === null || prev <= 1) {
+            onPauseAudio();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else {
+      // Clear timer when paused
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [isAudioPlaying, currentQuestion, onPauseAudio]);
+
+  // Reset timer when question changes
+  useEffect(() => {
+    setTimeRemaining(null);
+  }, [currentQuestion?.id]);
+
   if (!currentQuestion) {
     return (
       <div className="bg-bg-dark rounded-lg p-6 border border-surface text-center">
@@ -38,6 +85,13 @@ export function ControlPanel({
   const actualPoints = currentQuestion.isRed
     ? currentQuestion.points * 2
     : currentQuestion.points;
+
+  const isAudioQuestion = currentQuestion.type === 'audio' && currentQuestion.youtubeUrl;
+  const audioDuration = currentQuestion.audioDuration || 30;
+
+  const handleResetTimer = () => {
+    setTimeRemaining(audioDuration);
+  };
 
   return (
     <div className="bg-bg-dark rounded-lg p-4 border border-surface space-y-4">
@@ -71,22 +125,74 @@ export function ControlPanel({
         </span>
       </div>
 
+      {/* Audio Controls */}
+      {isAudioQuestion && isQuestionRevealed && !isAnswerRevealed && (
+        <div className="bg-bg-card rounded-lg p-3 border border-surface">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm font-medium text-text-primary">🎵 Control de Audio</span>
+            <span className="text-xs text-text-secondary">{audioDuration}s configurado</span>
+          </div>
+
+          {/* Timer display */}
+          <div className="text-center mb-3">
+            <span className={`text-4xl font-bold ${timeRemaining !== null && timeRemaining <= 5 ? 'text-error' : 'text-secondary'}`}>
+              {timeRemaining !== null ? timeRemaining : audioDuration}
+            </span>
+            <span className="text-text-secondary text-lg ml-1">s</span>
+          </div>
+
+          {/* Progress bar */}
+          <div className="w-full h-2 bg-surface rounded-full mb-3 overflow-hidden">
+            <div
+              className="h-full bg-secondary transition-all duration-1000"
+              style={{
+                width: `${((timeRemaining ?? audioDuration) / audioDuration) * 100}%`,
+              }}
+            />
+          </div>
+
+          {/* Controls */}
+          <div className="flex gap-2">
+            <Button
+              onClick={isAudioPlaying ? onPauseAudio : onPlayAudio}
+              className="flex-1"
+              variant={isAudioPlaying ? 'secondary' : 'primary'}
+            >
+              {isAudioPlaying ? '⏸ Pausar' : '▶ Reproducir'}
+            </Button>
+            <Button
+              onClick={handleResetTimer}
+              variant="ghost"
+              size="sm"
+              title="Reiniciar timer"
+            >
+              ↻
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Question Content Preview */}
       <div className="bg-bg-card rounded-lg p-3 border border-surface space-y-3">
         {/* Image preview */}
-        {currentQuestion.type === 'image' && currentQuestion.imageUrl && (
-          <img
-            src={currentQuestion.imageUrl}
-            alt="Imagen de la pregunta"
-            className="w-full h-32 object-contain rounded bg-bg-dark"
-          />
+        {currentQuestion.type === 'image' && currentQuestion.imageUrls && currentQuestion.imageUrls.length > 0 && (
+          <div className="grid grid-cols-2 gap-1">
+            {currentQuestion.imageUrls.map((url, index) => (
+              <img
+                key={index}
+                src={url}
+                alt={`Imagen ${index + 1}`}
+                className="w-full h-16 object-cover rounded bg-bg-dark"
+              />
+            ))}
+          </div>
         )}
 
         {/* Audio indicator */}
         {currentQuestion.type === 'audio' && currentQuestion.youtubeUrl && (
           <div className="flex items-center gap-2 p-2 bg-bg-dark rounded text-sm">
             <span>🎵</span>
-            <span className="text-text-secondary truncate">Audio YouTube</span>
+            <span className="text-text-secondary truncate">Audio YouTube ({audioDuration}s)</span>
           </div>
         )}
 

@@ -70,13 +70,21 @@ export function QuestionCard({ question, onEdit, onDelete }: QuestionCardProps) 
       </div>
 
       {/* Thumbnail preview for image/audio */}
-      {question.type === 'image' && question.imageUrl && (
-        <div className="mt-3 ml-20">
-          <img
-            src={question.imageUrl}
-            alt="Preview"
-            className="h-16 w-auto rounded object-cover"
-          />
+      {question.type === 'image' && question.imageUrls && question.imageUrls.length > 0 && (
+        <div className="mt-3 ml-20 flex gap-2">
+          {question.imageUrls.slice(0, 4).map((url, index) => (
+            <img
+              key={index}
+              src={url}
+              alt={`Preview ${index + 1}`}
+              className="h-12 w-12 rounded object-cover"
+            />
+          ))}
+          {question.imageUrls.length > 4 && (
+            <span className="text-xs text-text-secondary self-center">
+              +{question.imageUrls.length - 4}
+            </span>
+          )}
         </div>
       )}
       {question.type === 'audio' && question.youtubeUrl && (

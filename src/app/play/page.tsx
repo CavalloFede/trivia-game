@@ -10,7 +10,7 @@ export default function PlayPage() {
   const { categories } = useCategoryStore();
   const { questions } = useQuestionStore();
   const { teams } = useTeamStore();
-  const { currentQuestion, isQuestionRevealed, isAnswerRevealed } = useGameStore();
+  const { currentQuestion, isQuestionRevealed, isAnswerRevealed, isAudioPlaying } = useGameStore();
 
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -104,6 +104,7 @@ export default function PlayPage() {
             category={currentCategory}
             showAnswer={isAnswerRevealed}
             isGameMaster={false}
+            playAudio={isAudioPlaying}
           />
         )}
 

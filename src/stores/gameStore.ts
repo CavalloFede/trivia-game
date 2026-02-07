@@ -4,11 +4,12 @@ import { Question, GameStore } from '@/types';
 
 export const useGameStore = create<GameStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       gameStarted: false,
       currentQuestion: null,
       isQuestionRevealed: false,
       isAnswerRevealed: false,
+      isAudioPlaying: false,
 
       startGame: () => {
         set({ gameStarted: true });
@@ -20,6 +21,7 @@ export const useGameStore = create<GameStore>()(
           currentQuestion: null,
           isQuestionRevealed: false,
           isAnswerRevealed: false,
+          isAudioPlaying: false,
         });
       },
 
@@ -28,6 +30,7 @@ export const useGameStore = create<GameStore>()(
           currentQuestion: question,
           isQuestionRevealed: false,
           isAnswerRevealed: false,
+          isAudioPlaying: false,
         });
       },
 
@@ -36,7 +39,7 @@ export const useGameStore = create<GameStore>()(
       },
 
       revealAnswer: () => {
-        set({ isAnswerRevealed: true });
+        set({ isAnswerRevealed: true, isAudioPlaying: false });
       },
 
       closeQuestion: () => {
@@ -44,6 +47,7 @@ export const useGameStore = create<GameStore>()(
           currentQuestion: null,
           isQuestionRevealed: false,
           isAnswerRevealed: false,
+          isAudioPlaying: false,
         });
       },
 
@@ -53,7 +57,20 @@ export const useGameStore = create<GameStore>()(
           currentQuestion: null,
           isQuestionRevealed: false,
           isAnswerRevealed: false,
+          isAudioPlaying: false,
         });
+      },
+
+      playAudio: () => {
+        set({ isAudioPlaying: true });
+      },
+
+      pauseAudio: () => {
+        set({ isAudioPlaying: false });
+      },
+
+      toggleAudio: () => {
+        set({ isAudioPlaying: !get().isAudioPlaying });
       },
     }),
     {
