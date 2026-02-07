@@ -45,7 +45,6 @@ export function ControlPanel({
       timerRef.current = setInterval(() => {
         setTimeRemaining((prev) => {
           if (prev === null || prev <= 1) {
-            onPauseAudio();
             return 0;
           }
           return prev - 1;
@@ -64,7 +63,14 @@ export function ControlPanel({
         clearInterval(timerRef.current);
       }
     };
-  }, [isAudioPlaying, currentQuestion, onPauseAudio]);
+  }, [isAudioPlaying, currentQuestion]);
+
+  // Auto-pause when timer reaches 0
+  useEffect(() => {
+    if (timeRemaining === 0 && isAudioPlaying) {
+      onPauseAudio();
+    }
+  }, [timeRemaining, isAudioPlaying, onPauseAudio]);
 
   // Reset timer when question changes
   useEffect(() => {
