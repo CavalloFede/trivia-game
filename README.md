@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trivia Master
 
-## Getting Started
+A Jeopardy-style trivia game with Game Master controls, built for live events and game nights.
 
-First, run the development server:
+## Features
+
+- **6 Categories** with customizable questions (100-500 points each)
+- **3 Question Types**: Text only, Text + Images (up to 4), Text + YouTube Audio
+- **Red Questions**: Double points, hidden from players until revealed
+- **Team Management**: Create teams, track scores, assign points
+- **Dual View System**:
+  - GM Dashboard for setup and control
+  - Clean player view for projector/TV display
+- **Audio Controls**: Play/pause YouTube audio with configurable duration (15/30/45 sec)
+- **Real-time Sync**: Player view updates automatically when GM makes changes
+
+## Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Build and run with Docker Compose
+docker-compose up --build
 
-## Learn More
+# Or build manually
+docker build -t trivia-game .
+docker run -p 3000:3000 trivia-game
+```
 
-To learn more about Next.js, take a look at the following resources:
+## How to Use
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Setup (`/setup`)
+- Create up to 6 categories
+- Add questions with points, text, and optional media
+- Mark questions as "Red" for double points (hidden from players)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Control Panel (`/control`)
+- Open player view in a separate window/screen
+- Click questions on the board to select them
+- Use the control panel to:
+  - Reveal question to players
+  - Control audio playback for music questions
+  - Reveal answer when ready
+  - Assign points to the winning team
+  - Mark question as completed
 
-## Deploy on Vercel
+### 3. Player View (`/play`)
+- Project this on a TV/screen for players
+- Shows the game board and team scores
+- Displays questions when GM reveals them
+- Fullscreen mode available
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tech Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js 16** with App Router and Turbopack
+- **Tailwind CSS v4** for styling
+- **Zustand** for state management with localStorage persistence
+- **TypeScript** for type safety
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── page.tsx        # Home page
+│   ├── setup/          # GM setup dashboard
+│   ├── control/        # GM control panel during game
+│   └── play/           # Player view for projector
+├── components/
+│   ├── board/          # Game board components
+│   ├── control/        # Control panel components
+│   ├── question/       # Question display components
+│   ├── setup/          # Setup form components
+│   └── ui/             # Reusable UI components
+├── stores/             # Zustand stores
+├── types/              # TypeScript definitions
+└── lib/                # Utility functions
+```
+
+## License
+
+MIT
